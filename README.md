@@ -3,23 +3,20 @@
 ## Opis projekta
 
 Web servis za praćenje rezultata utakmica Prve HNL (Hrvatska nogometna liga).  
-Aplikacija omogućuje unos i pregled timova te utakmica, praćenje ljestvice sortirane po bodovima te vizualizaciju podataka pomoću grafova.
+Aplikacija omogućuje unos i pregled utakmica te praćenje ljestvice sortirane po bodovima.
 
-Aplikacija je namijenjena sportskim organizacijama, novinarima i navijačima koji žele jednostavan alat za praćenje natjecanja bez potrebe za kompleksnim sustavima.
+Timovi su unaprijed definirani u sustavu (10 klubova Prve HNL), a korisniku je omogućeno upravljanje utakmicama i praćenje ljestvice. Aplikacija je namijenjena sportskim organizacijama, novinarima i navijačima koji žele jednostavan alat za praćenje natjecanja.
 
 ---
 
 ## Funkcionalnosti
 
-- **Unos tima** – dodavanje novog tima (naziv, grad)
-- **Izmjena tima** – promjena naziva ili grada tima
-- **Brisanje tima** – uklanjanje tima iz baze
-- **Unos utakmice** – dodavanje utakmice s domaćinom, gostom, golovima i kolom; bodovi se automatski računaju
+- **Unos utakmice** – dodavanje utakmice odabirom domaćina i gosta iz dropdowna, unosom golova, kola i ID-a; bodovi se automatski računaju
 - **Brisanje utakmice** – uklanjanje utakmice iz evidencije
 - **Izmjena rezultata utakmice** – ažuriranje golova (bodovi se automatski preračunavaju)
+- **Filtriranje utakmica po kolu** – prikaz utakmica određenog kola
 - **Ljestvica** – prikaz svih timova sortirano po bodovima (uz pobjede, remije, poraze, gol-razliku)
-- **Vizualizacija** – 4 Chart.js grafa: bodovi, pobjede/remiji/porazi, golovi dani vs primljeni, utakmice po kolu
-- **Filtriranje utakmica po kolu**
+- **Vizualizacija** – Chart.js graf golova danih i primljenih po timu
 
 ---
 
@@ -46,10 +43,8 @@ hnl_projekt/
 │   ├── templates/
 │   │   ├── base.html       # Zajednički layout s navbarom
 │   │   ├── index.html      # Početna stranica
-│   │   ├── timovi.html     # CRUD za timove
 │   │   ├── utakmice.html   # CRUD za utakmice + izmjena rezultata
-│   │   ├── ljestvica.html  # Ljestvica sortirana po bodovima
-│   │   └── vizualizacija.html  # Chart.js grafovi
+│   │   └── ljestvica.html  # Ljestvica sortirana po bodovima + vizualizacija
 │   └── static/
 │       └── css/
 │           └── style.css   # Stilovi
@@ -86,7 +81,7 @@ docker run -p 8080:8080 hnl-liga
 
 Aplikacija je dostupna na: **http://localhost:8080**
 
-> Baza podataka (`hnl.sqlite`) se kreira automatski pri prvom pokretanju.
+> Baza podataka (`hnl.sqlite`) se kreira automatski pri prvom pokretanju. 10 HNL timova se automatski unose u bazu.
 
 ---
 
@@ -97,18 +92,6 @@ Aplikacija je dostupna na: **http://localhost:8080**
 | Metoda | Endpoint | Opis |
 |---|---|---|
 | GET | `/timovi` | Dohvati sve timove |
-| GET | `/timovi?id=<id>` | Dohvati tim po ID-u |
-| POST | `/timovi` | Dodaj novi tim |
-| PUT | `/timovi/<id>` | Izmjeni tim |
-| DELETE | `/timovi/<id>` | Obriši tim |
-
-**POST /timovi – primjer tijela zahtjeva:**
-```json
-{
-  "naziv": "Dinamo Zagreb",
-  "grad": "Zagreb"
-}
-```
 
 ### Utakmice
 
@@ -123,6 +106,7 @@ Aplikacija je dostupna na: **http://localhost:8080**
 **POST /utakmice – primjer tijela zahtjeva:**
 ```json
 {
+  "id": 1,
   "tim_domacin_id": 1,
   "tim_gost_id": 2,
   "golovi_dom": 2,
@@ -149,5 +133,5 @@ Aplikacija je dostupna na: **http://localhost:8080**
 
 ## Autori
 
-- **0303128156** – Unos, izmjena i brisanje timova; unos i brisanje utakmica  
-- **0303126835** – Izmjena rezultata utakmica; prikaz ljestvice sortiran po bodovima
+- **0303128156** – Unos i brisanje utakmica; filtriranje utakmica po kolu
+- **0303126835** – Izmjena rezultata utakmica; prikaz ljestvice sortiran po bodovima; vizualizacija golova
