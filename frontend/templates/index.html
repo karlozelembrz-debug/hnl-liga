@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Početna – HNL Liga{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>⚽ HNL Liga – Praćenje Rezultata</h1>
+    <p class="lead mt-2">Unos i pregled utakmica te ljestvice Prve HNL</p>
+</div>
+
+<div class="row g-4 justify-content-center">
+    <div class="col-md-4">
+        <a href="/utakmice-stranica" class="text-decoration-none">
+            <div class="card text-center p-4">
+                <h5 class="mt-2 fw-bold card-link-title">Utakmice</h5>
+                <p class="card-text-muted small">Unos i pregled svih utakmica</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="/ljestvica-stranica" class="text-decoration-none">
+            <div class="card text-center p-4">
+                <h5 class="mt-2 fw-bold card-link-title">Ljestvica</h5>
+                <p class="card-text-muted small">Trenutna tablica HNL-a po bodovima</p>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}

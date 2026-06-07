@@ -1,0 +1,182 @@
+:root {
+    --hnl-blue:   #1a56db;
+    --hnl-red:    #CC0000;
+    --hnl-white:  #FFFFFF;
+    --hnl-dark:   #0f1117;
+    --hnl-card:   #1a1d27;
+    --hnl-border: #2a2d3a;
+    --hnl-text:   #e0e0e0;
+    --hnl-muted:  #8a8fa8;
+}
+
+body {
+    background-color: var(--hnl-dark);
+    font-family: 'Segoe UI', sans-serif;
+    color: var(--hnl-text);
+}
+
+.navbar {
+    background: linear-gradient(90deg, #0a0f1e 0%, #0d1530 100%);
+    padding: 0.8rem 1.5rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.5);
+    border-bottom: 1px solid var(--hnl-border);
+}
+
+.navbar-brand {
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+    color: var(--hnl-white) !important;
+}
+
+.nav-link {
+    color: rgba(255,255,255,0.75) !important;
+    font-weight: 500;
+    margin: 0 4px;
+    transition: color .2s;
+}
+
+.nav-link:hover { color: #FFD700 !important; }
+
+/* Kartice – bez hover animacije */
+.card {
+    border: 1px solid var(--hnl-border);
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    background: var(--hnl-card);
+    color: var(--hnl-text);
+}
+
+.card-header {
+    background: linear-gradient(90deg, #0d1a40 0%, #152045 100%);
+    color: var(--hnl-white);
+    border-radius: 12px 12px 0 0 !important;
+    border-bottom: 1px solid var(--hnl-border);
+    font-weight: 600;
+    letter-spacing: .5px;
+}
+
+.card-link-title { color: #5b8dee; }
+.card-text-muted { color: var(--hnl-muted) !important; }
+
+/* Forme */
+.form-control, .form-select {
+    background-color: #12151f;
+    border: 1px solid var(--hnl-border);
+    color: var(--hnl-text);
+    border-radius: 8px;
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: #12151f;
+    border-color: var(--hnl-blue);
+    color: var(--hnl-text);
+    box-shadow: 0 0 0 .2rem rgba(26,86,219,.25);
+}
+
+.form-control::placeholder { color: var(--hnl-muted); }
+.form-label { color: var(--hnl-muted); }
+
+/* Gumbi – bez jakog hover efekta */
+.btn-hnl {
+    background: var(--hnl-blue);
+    color: var(--hnl-white);
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.btn-hnl:hover {
+    background: #1244b0;
+    color: var(--hnl-white);
+}
+
+.btn-danger-hnl {
+    background: var(--hnl-red);
+    color: var(--hnl-white);
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.btn-danger-hnl:hover {
+    background: #aa0000;
+    color: var(--hnl-white);
+}
+
+/* Tablica – sve tamno, bez bijelih redova */
+.table {
+    color: var(--hnl-text);
+    border-color: var(--hnl-border);
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: rgba(255,255,255,0.03);
+    --bs-table-striped-color: var(--hnl-text);
+    --bs-table-hover-bg: rgba(26,86,219,0.08);
+    --bs-table-hover-color: var(--hnl-text);
+}
+
+.table > :not(caption) > * > * {
+    background-color: transparent;
+    border-bottom-color: var(--hnl-border);
+    color: var(--hnl-text);
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: rgba(255,255,255,0.03) !important;
+    color: var(--hnl-text) !important;
+}
+
+.table-striped > tbody > tr:nth-of-type(even) > * {
+    background-color: transparent !important;
+    color: var(--hnl-text) !important;
+}
+
+.table-dark, .table-dark th {
+    background-color: #0d1530 !important;
+    color: var(--hnl-white) !important;
+    border-color: var(--hnl-border) !important;
+}
+
+/* Ljestvica */
+.table-ljestvica thead th {
+    background: #0d1530;
+    color: var(--hnl-white);
+    border-color: var(--hnl-border);
+}
+
+.rank-1 > * { background: rgba(255,215,0,0.12) !important; font-weight: bold; color: #FFD700 !important; }
+.rank-2 > * { background: rgba(192,192,192,0.08) !important; color: #C0C0C0 !important; }
+.rank-3 > * { background: rgba(205,127,50,0.08) !important; color: #cd7f32 !important; }
+
+/* Hero */
+.hero {
+    background: linear-gradient(135deg, #0a1628 0%, #1a0a0a 100%);
+    color: white;
+    padding: 3rem 2rem;
+    border-radius: 16px;
+    text-align: center;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+    border: 1px solid var(--hnl-border);
+}
+
+.hero h1 { font-size: 2.5rem; font-weight: 700; }
+.hero .lead { color: rgba(255,255,255,0.7); }
+
+.alert-box { border-radius: 8px; font-weight: 500; }
+
+.rezultat-chip {
+    background: var(--hnl-blue);
+    color: white;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+select option { background-color: #1a1d27; color: var(--hnl-text); }
+h2 { color: #5b8dee; }
+
+/* Ukloni Bootstrap hover sjenu na svim gumbima */
+.btn:focus, .btn:active:focus {
+    box-shadow: none !important;
+}

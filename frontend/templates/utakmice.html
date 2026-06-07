@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}Utakmice – HNL Liga{% endblock %}
+
+{% block content %}
+<h2 class="mb-4 fw-bold">Upravljanje Utakmicama</h2>
+
+<!-- DODAJ UTAKMICU -->
+<div class="card mb-4">
+    <div class="card-header">Dodaj novu utakmicu</div>
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-1">
+                <label class="form-label small fw-bold">ID</label>
+                <input type="number" id="utakmica-id" class="form-control" placeholder="npr. 1" min="1">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">Domaćin</label>
+                <select id="dom-id" class="form-select">
+                    <option value="">– odaberi tim –</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">Gost</label>
+                <select id="gost-id" class="form-select">
+                    <option value="">– odaberi tim –</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <label class="form-label small fw-bold">Gol dom.</label>
+                <input type="number" id="golovi-dom" class="form-control" value="0" min="0">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label small fw-bold">Gol gost</label>
+                <input type="number" id="golovi-gost" class="form-control" value="0" min="0">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label small fw-bold">Kolo</label>
+                <input type="number" id="kolo" class="form-control" value="1" min="1">
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <button class="btn btn-hnl w-100" onclick="dodajUtakmicu()">Dodaj</button>
+            </div>
+        </div>
+        <div id="msg-dodaj" class="mt-2"></div>
+    </div>
+</div>
+
+<!-- IZMJENA REZULTATA -->
+<div class="card mb-4">
+    <div class="card-header">Izmjeni rezultat utakmice</div>
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">ID utakmice</label>
+                <input type="number" id="izmjena-id" class="form-control" placeholder="npr. 1">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">Novi gol dom.</label>
+                <input type="number" id="izmjena-gol-dom" class="form-control" value="0" min="0">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">Novi gol gost</label>
+                <input type="number" id="izmjena-gol-gost" class="form-control" value="0" min="0">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-hnl w-100" onclick="izmjeniRezultat()">Spremi</button>
+            </div>
+        </div>
+        <div id="msg-izmjena" class="mt-2"></div>
+    </div>
+</div>
+
+<!-- FILTER PO KOLU -->
+<div class="card mb-4">
+    <div class="card-header">Filtriraj po kolu</div>
+    <div class="card-body d-flex gap-3 align-items-end">
+        <div>
+            <label class="form-label small fw-bold">Kolo</label>
+            <input type="number" id="filter-kolo" class="form-control" style="width:100px" placeholder="npr. 1">
+        </div>
+        <button class="btn btn-hnl" onclick="filtrirajPoKolu()">Filtriraj</button>
+        <button class="btn btn-outline-secondary" onclick="ucitajUtakmice()">Prikaži sve</button>
+    </div>
+</div>
+
+<!-- POPIS UTAKMICA -->
+<div class="card">
+    <div class="card-header">Popis utakmica</div>
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Kolo</th>
+                    <th>Domaćin</th>
+                    <th>Rezultat</th>
+                    <th>Gost</th>
+                    <th>Bodovi (D/G)</th>
+                    <th>Akcije</th>
+                </tr>
+            </thead>
+            <tbody id="utakmice-tbody">
+                <tr><td colspan="7" class="text-center py-3" style="color:var(--hnl-muted)">Učitavanje...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function poruka(elId, tekst, uspjeh) {
+        const el = document.getElementById(elId);
+        el.innerHTML = `<div class="alert alert-${uspjeh ? 'success' : 'danger'} alert-box py-2">${tekst}</div>`;
+        setTimeout(() => el.innerHTML = '', 3500);
+    }
+
+    function ucitajTimoveUSelect() {
+        fetch('/timovi')
+        .then(r => r.json())
+        .then(data => {
+            const timovi = data.timovi || [];
+            ['dom-id', 'gost-id'].forEach(selId => {
+                const sel = document.getElementById(selId);
+                const val = sel.value;
+                sel.innerHTML = '<option value="">– odaberi tim –</option>';
+                timovi.forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t.id;
+                    opt.textContent = t.naziv + ' (' + t.grad + ')';
+                    sel.appendChild(opt);
+                });
+                sel.value = val;
+            });
+        });
+    }
+
+    function dodajUtakmicu() {
+        const uid  = document.getElementById('utakmica-id').value;
+        const dom  = document.getElementById('dom-id').value;
+        const gost = document.getElementById('gost-id').value;
+        const golD = document.getElementById('golovi-dom').value;
+        const golG = document.getElementById('golovi-gost').value;
+        const kolo = document.getElementById('kolo').value;
+
+        if (!uid)  { poruka('msg-dodaj', 'Unesite ID utakmice.', false); return; }
+        if (!dom || !gost) { poruka('msg-dodaj', 'Odaberite oba tima.', false); return; }
+        if (dom === gost)  { poruka('msg-dodaj', 'Domaćin i gost ne mogu biti isti tim.', false); return; }
+
+        fetch('/utakmice', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                id:             parseInt(uid),
+                tim_domacin_id: parseInt(dom),
+                tim_gost_id:    parseInt(gost),
+                golovi_dom:     parseInt(golD),
+                golovi_gost:    parseInt(golG),
+                kolo:           parseInt(kolo)
+            })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.response === 'Success') {
+                poruka('msg-dodaj', 'Utakmica uspješno dodana!', true);
+                ucitajUtakmice();
+            } else {
+                poruka('msg-dodaj', 'Greška: ' + (data.error || data.response), false);
+            }
+        });
+    }
+
+    function izmjeniRezultat() {
+        const id   = document.getElementById('izmjena-id').value.trim();
+        const golD = document.getElementById('izmjena-gol-dom').value;
+        const golG = document.getElementById('izmjena-gol-gost').value;
+        if (!id) { poruka('msg-izmjena', 'Unesite ID utakmice.', false); return; }
+
+        fetch('/utakmice/' + id + '/rezultat', {
+            method: 'PATCH',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ golovi_dom: parseInt(golD), golovi_gost: parseInt(golG) })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.response === 'Success') {
+                poruka('msg-izmjena', 'Rezultat uspješno izmijenjen!', true);
+                ucitajUtakmice();
+            } else {
+                poruka('msg-izmjena', 'Greška: ' + (data.error || data.response), false);
+            }
+        });
+    }
+
+    function obrisiUtakmicu(id) {
+        fetch('/utakmice/' + id, { method: 'DELETE' })
+        .then(r => r.json())
+        .then(data => {
+            if (data.response === 'Success') {
+                ucitajUtakmice();
+            } else {
+                alert('Greška: ' + (data.error || data.response));
+            }
+        });
+    }
+
+    function filtrirajPoKolu() {
+        const kolo = document.getElementById('filter-kolo').value.trim();
+        if (!kolo) { ucitajUtakmice(); return; }
+        prikaziUtakmice('/utakmice?kolo=' + kolo);
+    }
+
+    function ucitajUtakmice() {
+        prikaziUtakmice('/utakmice');
+    }
+
+    function prikaziUtakmice(url) {
+        fetch(url)
+        .then(r => r.json())
+        .then(data => {
+            const tbody = document.getElementById('utakmice-tbody');
+            const lista = data.utakmice || [];
+            if (lista.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center py-3" style="color:var(--hnl-muted)">Nema utakmica.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = lista.map(u => `
+                <tr>
+                    <td><span class="badge bg-secondary">${u.id}</span></td>
+                    <td>${u.kolo}. kolo</td>
+                    <td><strong>${u.tim_domacin}</strong></td>
+                    <td class="text-center"><span class="rezultat-chip">${u.golovi_dom} : ${u.golovi_gost}</span></td>
+                    <td><strong>${u.tim_gost}</strong></td>
+                    <td class="text-center">
+                        <span style="color:#4caf50;font-weight:bold">${u.bodovi_dom}</span>
+                        /
+                        <span style="color:#f44336;font-weight:bold">${u.bodovi_gost}</span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-danger-hnl" onclick="obrisiUtakmicu(${u.id})">Obriši</button>
+                    </td>
+                </tr>`).join('');
+        });
+    }
+
+    ucitajTimoveUSelect();
+    ucitajUtakmice();
+</script>
+{% endblock %}

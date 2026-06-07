@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Ljestvica – HNL Liga{% endblock %}
+
+{% block content %}
+<h2 class="mb-4 fw-bold">Ljestvica HNL-a</h2>
+
+<div class="card mb-2">
+    <div class="card-header">Tablica – sortirana po bodovima</div>
+    <div class="card-body p-0">
+        <table class="table table-ljestvica table-hover mb-0">
+            <thead>
+                <tr>
+                    <th style="width:50px">#</th>
+                    <th>Tim</th>
+                    <th>Grad</th>
+                    <th class="text-center">Odig.</th>
+                    <th class="text-center">Pob.</th>
+                    <th class="text-center">Rem.</th>
+                    <th class="text-center">Por.</th>
+                    <th class="text-center">GD</th>
+                    <th class="text-center">GP</th>
+                    <th class="text-center">Razlika</th>
+                    <th class="text-center fw-bold">Bodovi</th>
+                </tr>
+            </thead>
+            <tbody id="ljestvica-tbody">
+                <tr><td colspan="11" class="text-center py-3" style="color:var(--hnl-muted)">Učitavanje...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="mb-4 d-flex gap-4 small">
+    <span class="d-flex align-items-center gap-2">
+        <span style="display:inline-block;width:14px;height:14px;background:rgba(255,215,0,0.5);border:1px solid #FFD700;border-radius:3px;"></span>
+        <span style="color:#FFD700;">1. mjesto – Prvak</span>
+    </span>
+    <span class="d-flex align-items-center gap-2">
+        <span style="display:inline-block;width:14px;height:14px;background:rgba(192,192,192,0.3);border:1px solid #C0C0C0;border-radius:3px;"></span>
+        <span style="color:#C0C0C0;">2. mjesto</span>
+    </span>
+    <span class="d-flex align-items-center gap-2">
+        <span style="display:inline-block;width:14px;height:14px;background:rgba(205,127,50,0.3);border:1px solid #cd7f32;border-radius:3px;"></span>
+        <span style="color:#cd7f32;">3. mjesto</span>
+    </span>
+</div>
+
+<!-- Graf golova ispod ljestvice -->
+<div class="card mt-2">
+    <div class="card-header">Golovi dani vs primljeni</div>
+    <div class="card-body">
+        <canvas id="grafGolovi" width="200" height="80"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    let chartGolovi = null;
+
+    function ucitajLjestvicu() {
+        fetch('/ljestvica')
+        .then(r => r.json())
+        .then(data => {
+            const tbody = document.getElementById('ljestvica-tbody');
+            const lista = data.ljestvica || [];
+            if (lista.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="11" class="text-center py-3" style="color:var(--hnl-muted)">Nema podataka.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = lista.map((t, i) => {
+                let rowClass = '';
+                if (i === 0) rowClass = 'rank-1';
+                else if (i === 1) rowClass = 'rank-2';
+                else if (i === 2) rowClass = 'rank-3';
+                const razlikaColor = t.razlika > 0 ? 'color:#4caf50' : t.razlika < 0 ? 'color:#f44336' : '';
+                const razlikaPrefix = t.razlika > 0 ? '+' : '';
+                return `
+                <tr class="${rowClass}">
+                    <td class="fw-bold text-center">${i + 1}</td>
+                    <td><strong>${t.naziv}</strong></td>
+                    <td style="color:var(--hnl-muted)">${t.grad}</td>
+                    <td class="text-center">${t.odigrano}</td>
+                    <td class="text-center" style="color:#4caf50;font-weight:bold">${t.pobjede}</td>
+                    <td class="text-center">${t.remiji}</td>
+                    <td class="text-center" style="color:#f44336">${t.porazi}</td>
+                    <td class="text-center">${t.dani}</td>
+                    <td class="text-center">${t.primljeni}</td>
+                    <td class="text-center fw-bold" style="${razlikaColor}">${razlikaPrefix}${t.razlika}</td>
+                    <td class="text-center">
+                        <span class="badge fs-6" style="background:var(--hnl-blue)">${t.bodovi}</span>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            // Graf golova
+            const timovi    = lista.map(t => t.naziv);
+            const dani      = lista.map(t => t.dani);
+            const primljeni = lista.map(t => t.primljeni);
+
+            if (chartGolovi) chartGolovi.destroy();
+            const ctx = document.getElementById('grafGolovi');
+            chartGolovi = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: timovi,
+                    datasets: [
+                        { label: 'Golovi dani',
+                          data: dani,
+                          borderColor: 'rgba(26,86,219,1)',
+                          backgroundColor: 'rgba(26,86,219,0.15)',
+                          fill: true, tension: 0.3 },
+                        { label: 'Golovi primljeni',
+                          data: primljeni,
+                          borderColor: 'rgba(204,0,0,1)',
+                          backgroundColor: 'rgba(204,0,0,0.15)',
+                          fill: true, tension: 0.3 }
+                    ]
+                },
+                options: {
+                    plugins: { legend: { labels: { color: '#e0e0e0' } } },
+                    scales: {
+                        x: { ticks: { color: '#8a8fa8' }, grid: { color: '#2a2d3a' } },
+                        y: { beginAtZero: true, ticks: { color: '#8a8fa8', stepSize: 1 }, grid: { color: '#2a2d3a' } }
+                    }
+                }
+            });
+        });
+    }
+
+    ucitajLjestvicu();
+</script>
+{% endblock %}
