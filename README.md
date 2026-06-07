@@ -1,135 +1,45 @@
-# ⚽ HNL Liga – Web servis za praćenje rezultata
+# HNL Liga
 
-## Opis projekta
-
-Web servis za praćenje rezultata utakmica Prve HNL (Hrvatska nogometna liga).  
-Aplikacija omogućuje unos i pregled utakmica te praćenje ljestvice sortirane po bodovima.
-
-Timovi su unaprijed definirani u sustavu (10 klubova Prve HNL), a korisniku je omogućeno upravljanje utakmicama i praćenje ljestvice. Aplikacija je namijenjena sportskim organizacijama, novinarima i navijačima koji žele jednostavan alat za praćenje natjecanja.
-
----
+Aplikacija omogućuje praćenje rezultata utakmica Prve HNL (Hrvatska nogometna liga). Timovi su unaprijed definirani u sustavu, a korisnicima je omogućeno dodavanje i brisanje utakmica, izmjena rezultata te praćenje ljestvice sortirane po bodovima.
 
 ## Funkcionalnosti
 
-- **Unos utakmice** – dodavanje utakmice odabirom domaćina i gosta iz dropdowna, unosom golova, kola i ID-a; bodovi se automatski računaju
-- **Brisanje utakmice** – uklanjanje utakmice iz evidencije
-- **Izmjena rezultata utakmice** – ažuriranje golova (bodovi se automatski preračunavaju)
-- **Filtriranje utakmica po kolu** – prikaz utakmica određenog kola
-- **Ljestvica** – prikaz svih timova sortirano po bodovima (uz pobjede, remije, poraze, gol-razliku)
-- **Vizualizacija** – Chart.js graf golova danih i primljenih po timu
+1. **dodaj_utakmicu** - Dodavanje nove utakmice odabirom domaćina i gosta, unosom golova i kola putem web sučelja.
+2. **obrisi_utakmicu** - Brisanje utakmice iz evidencije.
+3. **izmjeni_rezultat** - Izmjena golova odigrane utakmice, bodovi se automatski preračunavaju.
+4. **filtriraj_po_kolu** - Filtriranje prikaza utakmica prema odabranom kolu.
+5. **prikaz_ljestvice** - Prikaz ljestvice svih timova sortirane po bodovima, uz pobjede, remije, poraze i gol-razliku.
+6. **vizualizacija_golova** - Grafički prikaz danih i primljenih golova po timu pomoću Chart.js-a.
 
----
+## Pokretanje aplikacije
 
-## Tehnologije
+Za pokretanje aplikacije potrebno je imati instaliran Docker na računalu. Nakon toga preuzeti sve datoteke s GitHub repozitorija i spremiti ih u odabranu mapu na računalu.
 
-| Komponenta | Tehnologija |
-|---|---|
-| Backend | Python 3.11, Flask |
-| ORM / baza | PonyORM, SQLite |
-| Frontend | HTML, CSS, Bootstrap 5 |
-| Templating | Jinja2 |
-| Vizualizacija | Chart.js (CDN) |
-| Kontejnerizacija | Docker |
-
----
-
-## Struktura projekta
+Otvoriti CMD ili terminal na računalu i navigirati do mape sa spremljenim datotekama:
 
 ```
-hnl_projekt/
-├── backend/
-│   └── app.py              # Flask aplikacija, PonyORM modeli, svi API endpointi
-├── frontend/
-│   ├── templates/
-│   │   ├── base.html       # Zajednički layout s navbarom
-│   │   ├── index.html      # Početna stranica
-│   │   ├── utakmice.html   # CRUD za utakmice + izmjena rezultata
-│   │   └── ljestvica.html  # Ljestvica sortirana po bodovima + vizualizacija
-│   └── static/
-│       └── css/
-│           └── style.css   # Stilovi
-├── Dockerfile
-├── requirements.txt
-└── README.md
+cd putanja/do/mape/hnl_projekt
 ```
 
----
+Zatim izgraditi Docker image sljedećom naredbom:
 
-## Pokretanje aplikacije lokalno (bez Dockera)
-
-```bash
-# 1. Instalacija ovisnosti
-pip install -r requirements.txt
-
-# 2. Pokretanje
-python backend/app.py
 ```
-
-Aplikacija je dostupna na: **http://localhost:8080**
-
----
-
-## Pokretanje s Dockerom
-
-```bash
-# 1. Izgradnja Docker slike
 docker build -t hnl-liga .
+```
 
-# 2. Pokretanje kontejnera
+Nakon što je image izgrađen, pokrenuti kontejner sljedećom naredbom:
+
+```
 docker run -p 8080:8080 hnl-liga
 ```
 
-Aplikacija je dostupna na: **http://localhost:8080**
+Nakon što je kontejner pokrenut, otvoriti web preglednik i unijeti sljedeću adresu:
 
-> Baza podataka (`hnl.sqlite`) se kreira automatski pri prvom pokretanju. 10 HNL timova se automatski unose u bazu.
-
----
-
-## API endpointi
-
-### Timovi
-
-| Metoda | Endpoint | Opis |
-|---|---|---|
-| GET | `/timovi` | Dohvati sve timove |
-
-### Utakmice
-
-| Metoda | Endpoint | Opis |
-|---|---|---|
-| GET | `/utakmice` | Dohvati sve utakmice |
-| GET | `/utakmice?kolo=<n>` | Dohvati utakmice po kolu |
-| POST | `/utakmice` | Dodaj novu utakmicu |
-| PATCH | `/utakmice/<id>/rezultat` | Izmjeni rezultat utakmice |
-| DELETE | `/utakmice/<id>` | Obriši utakmicu |
-
-**POST /utakmice – primjer tijela zahtjeva:**
-```json
-{
-  "id": 1,
-  "tim_domacin_id": 1,
-  "tim_gost_id": 2,
-  "golovi_dom": 2,
-  "golovi_gost": 1,
-  "kolo": 1
-}
+```
+http://localhost:8080
 ```
 
-**PATCH /utakmice/<id>/rezultat – primjer:**
-```json
-{
-  "golovi_dom": 3,
-  "golovi_gost": 0
-}
-```
-
-### Ljestvica
-
-| Metoda | Endpoint | Opis |
-|---|---|---|
-| GET | `/ljestvica` | Dohvati ljestvicu sortiranu po bodovima |
-
----
+Sada je moguće koristiti aplikaciju i pristupiti svim njezinim funkcionalnostima putem web preglednika. Baza podataka kreira se automatski pri prvom pokretanju, a 10 HNL timova automatski se unose u sustav.
 
 ## Autori
 
